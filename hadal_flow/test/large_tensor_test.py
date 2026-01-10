@@ -18,6 +18,7 @@ import time
 import shutil
 import sys
 import multiprocessing
+import socket
 
 # Define job names and devices
 job_prefix = "tfshell_large"
@@ -25,6 +26,28 @@ features_party_job = f"{job_prefix}features"
 labels_party_job = f"{job_prefix}labels"
 features_party_dev = f"/job:{features_party_job}/replica:0/task:0/device:CPU:0"
 labels_party_dev = f"/job:{labels_party_job}/replica:0/task:0/device:CPU:0"
+
+
+def _get_ports():
+    features_port = os.environ.get("TFSHELL_FEATURES_PORT")
+    labels_port = os.environ.get("TFSHELL_LABELS_PORT")
+    if features_port and labels_port:
+        return int(features_port), int(labels_port)
+
+    # Keep both sockets bound until we have selected two distinct ports.
+    with socket.socket() as features_socket, socket.socket() as labels_socket:
+        features_socket.bind(("127.0.0.1", 0))
+        labels_socket.bind(("127.0.0.1", 0))
+        features_port = features_socket.getsockname()[1]
+        labels_port = labels_socket.getsockname()[1]
+
+    # The features party starts with spawn and imports this module again.
+    os.environ["TFSHELL_FEATURES_PORT"] = str(features_port)
+    os.environ["TFSHELL_LABELS_PORT"] = str(labels_port)
+    return features_port, labels_port
+
+
+FEATURES_PORT, LABELS_PORT = _get_ports()
 
 
 def run_features_party(fs_path):
@@ -44,12 +67,10 @@ def run_features_party(fs_path):
             "FilesystemDistributionOptimizer"
         )
 
-    port_features = 3234 if fs_path else 3236
-    port_labels = 3235 if fs_path else 3237
     cluster = tf.train.ClusterSpec(
         {
-            f"{features_party_job}": [f"localhost:{port_features}"],
-            f"{labels_party_job}": [f"localhost:{port_labels}"],
+            f"{features_party_job}": [f"localhost:{FEATURES_PORT}"],
+            f"{labels_party_job}": [f"localhost:{LABELS_PORT}"],
         }
     )
 
@@ -180,12 +201,10 @@ if __name__ == "__main__":
                 "FilesystemDistributionOptimizer"
             )
 
-        port_features = 3234 if fs_path else 3236
-        port_labels = 3235 if fs_path else 3237
         cluster = tf.train.ClusterSpec(
             {
-                f"{features_party_job}": [f"localhost:{port_features}"],
-                f"{labels_party_job}": [f"localhost:{port_labels}"],
+                f"{features_party_job}": [f"localhost:{FEATURES_PORT}"],
+                f"{labels_party_job}": [f"localhost:{LABELS_PORT}"],
             }
         )
         server = tf.distribute.Server(
