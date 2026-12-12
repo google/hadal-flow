@@ -8,11 +8,12 @@ SUPPORTED_PYTHON_VERSIONS = [
     "3.11",
     "3.12",
     "3.13",
+    "3.14",
 ]  # Also see ./.github/workflows/wheel.yaml
 
 DEFAULT_PYTHON = "3.12"  # Also see ./BUILD
 
-bazel_dep(name = "rules_python", version = "2.4.6")
+bazel_dep(name = "rules_python", version = "2.5.2")
 
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 
@@ -46,10 +47,10 @@ use_repo(pip, "pip")
 # abseil, the version used here must match the version used by tensorflow.
 # See what version of abseil tensorflow is using here:
 # https://github.com/tensorflow/tensorflow/blob/master/tensorflow/lite/tools/cmake/modules/abseil-cpp.cmake#L27
-bazel_dep(name = "abseil-cpp", version = "20250814.2", repo_name = "com_google_absl")
+bazel_dep(name = "abseil-cpp", version = "20260526.0", repo_name = "com_google_absl")
 single_version_override(
     module_name = "abseil-cpp",
-    version = "20250814.2",
+    version = "20260526.0",
 )
 
 # Additionally, tensorflow headers use a protobuf version which which is a
@@ -67,17 +68,17 @@ single_version_override(
 
 # Note, rule_cc is limited by the protobuf version required by
 # TensorFlow. That makes updating remaining deps below difficult.
-bazel_dep(name = "rules_cc", version = "0.2.28")
+bazel_dep(name = "rules_cc", version = "0.2.30")
 bazel_dep(name = "glog", version = "0.7.1.bcr.2", repo_name = "com_github_google_glog")
-bazel_dep(name = "boringssl", version = "0.20261020.0")
+bazel_dep(name = "boringssl", version = "0.20261208.0")
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1")
-bazel_dep(name = "tink_cc", version = "2.9.2", repo_name = "com_github_tink_crypto_tink_cc")
+bazel_dep(name = "tink_cc", version = "3.0.0", repo_name = "com_github_tink_crypto_tink_cc")
 bazel_dep(name = "rules_foreign_cc", version = "0.17.0")
 bazel_dep(name = "rules_proto", version = "7.1.0")
 bazel_dep(name = "rules_license", version = "1.0.0")
 bazel_dep(name = "highway", version = "1.4.0.bcr.1", repo_name = "com_github_google_highway")
 
-bazel_dep(name = "buildifier_prebuilt", version = "10.1.0", dev_dependency = True)
+bazel_dep(name = "buildifier_prebuilt", version = "10.3.0.1", dev_dependency = True)
 
 http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 

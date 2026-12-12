@@ -4,6 +4,7 @@ load("@python_versions//3.10:defs.bzl", compile_pip_requirements_3_10 = "compile
 load("@python_versions//3.11:defs.bzl", compile_pip_requirements_3_11 = "compile_pip_requirements")
 load("@python_versions//3.12:defs.bzl", compile_pip_requirements_3_12 = "compile_pip_requirements")
 load("@python_versions//3.13:defs.bzl", compile_pip_requirements_3_13 = "compile_pip_requirements")
+load("@python_versions//3.14:defs.bzl", compile_pip_requirements_3_14 = "compile_pip_requirements")
 load("@rules_python//python:defs.bzl", "py_binary")
 load("@rules_python//python:packaging.bzl", "py_wheel")
 
@@ -17,6 +18,7 @@ exports_files([
     "requirements_3_11.txt",
     "requirements_3_12.txt",
     "requirements_3_13.txt",
+    "requirements_3_14.txt",
     "README.md",
     "DESCRIPTION.md",
 ])
@@ -50,6 +52,14 @@ compile_pip_requirements_3_13(
     extra_args = ["--allow-unsafe"],  # need setuptools
     requirements_in = "//:requirements.in",
     requirements_txt = "//:requirements_3_13.txt",
+    visibility = ["//visibility:public"],
+)
+
+compile_pip_requirements_3_14(
+    name = "requirements_3_14",
+    extra_args = ["--allow-unsafe"],  # need setuptools
+    requirements_in = "//:requirements.in",
+    requirements_txt = "//:requirements_3_14.txt",
     visibility = ["//visibility:public"],
 )
 
@@ -126,9 +136,9 @@ py_wheel(
         "@bazel_tools//src/conditions:linux_x86_64": "LINUX_x86_64",
         "@bazel_tools//src/conditions:linux_aarch64": "LINUX_aarch64",
     }),
-    python_requires = ">=3.9",
+    python_requires = ">=3.10",
     python_tag = "INTERPRETER",
-    requires = ["tensorflow[and-cuda]==2.21.0"],  # See also: requirements.in.
+    requires = ["tensorflow[and-cuda]==2.22.0"],  # See also: requirements.in.
     # The summary is tailored for each python version because PyPI prevents
     # wheel uploads for different versions which have the same contents.
     # Changing the summary is sufficient to allow re-uploads.

@@ -18,7 +18,7 @@ jobs:
       matrix:
         #os: [ubuntu-latest, windows-latest, macOS-12]
         os: [ubuntu-22.04, ubuntu-24.04]
-        python-version: ["3.10", "3.11", "3.12", "3.13"]  # Also see MODULE.bazel
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]  # Also see MODULE.bazel
 
     steps:
       - uses: actions/checkout@v4
