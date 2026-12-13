@@ -35,10 +35,12 @@ class TestModel(tf.test.TestCase):
         m = hadal_ml.DpSgdModel(
             inputs=inputs,
             outputs=outputs,
+            # Keep the plaintext modulus small enough for the convolution's
+            # ciphertext noise budget at the shared ring degree.
             backprop_context_fn=lambda read_from_cache: hadal.create_autocontext64(
-                log2_cleartext_sz=29,
-                scaling_factor=8,
-                noise_offset_log2=0,
+                log2_cleartext_sz=21,
+                scaling_factor=4,
+                noise_offset_log2=37,
                 read_from_cache=read_from_cache,
                 cache_path=cache,
             ),
@@ -69,7 +71,7 @@ class TestModel(tf.test.TestCase):
         history = m.fit(
             features_dataset,
             labels_dataset,
-            epochs=1,
+            epochs=2,  # Allow for the lower-precision gradients.
             verbose=1,
             validation_data=val_dataset,
         )
